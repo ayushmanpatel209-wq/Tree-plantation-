@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌳 TreeGuard Pro</title>
+
+<style>
+body{
+font-family:Arial,sans-serif;
+margin:0;
+padding:0;
+background:#f2f7f2;
+color:#222;
+transition:.3s;
+}
+
+.dark{
+background:#121212;
+color:white;
+}
+
+header{
+background:#2e7d32;
+color:white;
+padding:20px;
+text-align:center;
+}
+
+.container{
+padding:15px;
+max-width:900px;
+margin:auto;
+}
+
+.card{
+background:white;
+padding:15px;
+margin:15px 0;
+border-radius:12px;
+box-shadow:0 2px 8px rgba(0,0,0,.1);
+}
+
+.dark .card{
+background:#222;
+}
+
+input,button{
+width:100%;
+padding:10px;
+margin-top:8px;
+border-radius:8px;
+border:1px solid #ccc;
+box-sizing:border-box;
+}
+
+button{
+background:#2e7d32;
+color:white;
+cursor:pointer;
+}
+
+button:hover{
+opacity:.9;
+}
+
+img{
+max-width:100%;
+margin-top:10px;
+border-radius:10px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th,td{
+border:1px solid #ccc;
+padding:8px;
+text-align:center;
+}
+
+.counter{
+font-size:40px;
+font-weight:bold;
+text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🌳 TreeGuard Pro</h1>
+<p>धरती बचाओ, पेड़ लगाओ</p>
+
+<button onclick="toggleTheme()">
+🌙 Dark Mode
+</button>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h2>🌍 कुल पेड़</h2>
+<div class="counter" id="counter">0</div>
+</div>
+
+<div class="card">
+<h2>🌱 नया पेड़ जोड़ें</h2>
+
+<input type="text"
+id="name"
+placeholder="आपका नाम">
+
+<input type="number"
+id="trees"
+placeholder="कितने पेड़ लगाए">
+
+<input type="file"
+id="photo"
+accept="image/*">
+
+<button onclick="submitData()">
+Submit
+</button>
+
+<div id="preview"></div>
+</div>
+
+<div class="card">
+<h2>🏆 Leaderboard</h2>
+
+<table>
+<thead>
+<tr>
+<th>नाम</th>
+<th>पेड़</th>
+<th>बैज</th>
+</tr>
+</thead>
+
+<tbody id="leaderboard">
+</tbody>
+
+</table>
+</div>
+
+</div>
+
+<script>
+
+let totalTrees =
+parseInt(localStorage.getItem("totalTrees"))
+|| 0;
+
+let players =
+JSON.parse(localStorage.getItem("players"))
+|| [];
+
+document.getElementById("counter")
+.innerText = totalTrees;
+
+renderBoard();
+
+function toggleTheme(){
+document.body.classList.toggle("dark");
+}
+
+function getBadge(num){
+
+if(num>=100)
+return "🌍 Earth Protector";
+
+if(num>=50)
+return "🌲 Forest Guardian";
+
+if(num>=10)
+return "🌳 Tree Planter";
+
+return "🌱 Beginner";
+}
+
+function submitData(){
+
+let name =
+document.getElementById("name").value;
+
+let trees =
+parseInt(
+document.getElementById("trees").value
+);
+
+if(!name || !trees){
+alert("सभी जानकारी भरें");
+return;
+}
+
+totalTrees += trees;
+
+players.push({
+name:name,
+trees:trees
+});
+
+players.sort(
+(a,b)=>b.trees-a.trees
+);
+
+localStorage.setItem(
+"totalTrees",
+totalTrees
+);
+
+localStorage.setItem(
+"players",
+JSON.stringify(players)
+);
+
+document.getElementById("counter")
+.innerText = totalTrees;
+
+renderBoard();
+
+let file =
+document.getElementById("photo")
+.files[0];
+
+if(file){
+
+let reader =
+new FileReader();
+
+reader.onload=function(e){
+
+document.getElementById(
+"preview"
+).innerHTML=
+"<h3>📸 अपलोड फोटो</h3><img src='"+e.target.result+"'>";
+
+}
+
+reader.readAsDataURL(file);
+}
+
+alert("🌳 धन्यवाद! आपका योगदान दर्ज हो गया।");
+}
+
+function renderBoard(){
+
+let html="";
+
+players.forEach(p=>{
+
+html += `
+<tr>
+<td>${p.name}</td>
+<td>${p.trees}</td>
+<td>${getBadge(p.trees)}</td>
+</tr>
+`;
+
+});
+
+document.getElementById(
+"leaderboard"
+).innerHTML = html;
+}
+</script>
+
+</body>
+</html>
